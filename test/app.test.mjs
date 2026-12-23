@@ -132,7 +132,7 @@ test("the page is served with everything it needs, and loads nothing from elsewh
 test("the code on the page names real exports and options", () => {
   const page = fs.readFileSync(new URL("../app/public/index.html", import.meta.url), "utf8");
   const snippet = /<code id="snippet">([\s\S]*?)<\/code>/.exec(page)[1];
-  assert.match(snippet, /import \{ createTender \} from "\.\/engine\/index\.mjs"/);
+  assert.match(snippet, /import \{ createTender \} from "@tenderlabs\/tender"/);
   for (const word of ["secret:", "network:", "limits:", "tender.fetch(", "receipt.payment.tx"]) assert.ok(snippet.includes(word), word);
 });
 

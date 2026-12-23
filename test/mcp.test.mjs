@@ -97,10 +97,12 @@ test("pictures arrive as pictures, and a very long answer is cut", async (t) => 
   assert.match((await agent.call("buy", { url: "http://shop.test/" })).content.at(-1).text, /^x{20000}\n\(cut here, the answer has 30000 characters\)$/);
 });
 
-test("the limits shown on the page are the ones in .mcp.json", () => {
+test("the page and the README tell people to install the package that exists", () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-  const [shown] = read("app/public/index.html").match(/--limit \S+\n--budget [^\s<]+/);
-  assert.equal(JSON.parse(read(".mcp.json")).mcpServers.tender.args.slice(1).join(" "), shown.replace("\n", " "));
+  const { name } = JSON.parse(read("package.json"));
+  for (const file of ["app/public/index.html", "README.md"]) {
+    for (const command of ["npx -y", "npm install"]) assert.ok(read(file).includes(`${command} ${name}`), `${file}: ${command}`);
+  }
 });
 
 test("limits that make no sense stop the server before it starts", () => {

@@ -193,32 +193,30 @@
 
         <ol class="setup">
           <li>
-            <h3>Open a wallet for it</h3>
+            <h3>Connect it</h3>
             <p>
-              A Stellar wallet that only the agent uses, with only the money it may spend. For testing, this makes one and fills
-              it with test money:
+              One command for Claude Code. The first use makes a wallet that only the agent uses and fills it with free test
+              money. Any other app that speaks MCP can start the same package.
             </p>
-            <pre tabindex="0"><code>git clone https://github.com/vugn/tender
-cd tender
-npm install
-npm run setup</code></pre>
+            <pre tabindex="0"><code>claude mcp add tender -- \
+  npx -y @tenderlabs/tender</code></pre>
           </li>
           <li>
             <h3>Set its limits</h3>
             <p>
-              One for each purchase, one for all purchases together. They are in <code>.mcp.json</code>, or behind the command
-              that starts Tender. The agent can ask for less, never for more.
+              One for each purchase, one for all purchases together. Add them to the end of that command. The agent can ask for
+              less, never for more.
             </p>
-            <pre tabindex="0"><code>--limit TEUR=0.05
---budget TEUR=0.50</code></pre>
+            <pre tabindex="0"><code>--limit XLM=0.05
+--budget XLM=0.50</code></pre>
           </li>
           <li>
-            <h3>Connect it and ask</h3>
+            <h3>Ask for something</h3>
             <p>
-              Start Claude Code in that folder and allow Tender. Then say what you need in your own words. Any other app that
-              speaks MCP can use the same server.
+              Say it in your own words. Stellar runs a small shop to try: "What does this page cost? Buy it if it is under two
+              cents."
             </p>
-            <pre tabindex="0"><code>claude</code></pre>
+            <pre tabindex="0"><code>https://stellar.org/x402-demo/api/protected/testnet</code></pre>
           </li>
         </ol>
 
@@ -271,10 +269,10 @@ npm run setup</code></pre>
               Use <code>tender.fetch</code> where you would use <code>fetch</code>. A free answer costs nothing. A price is paid
               from the first currency in <code>limits</code> that covers it, and a currency without a limit is never converted.
             </p>
-            <p>It is not on npm yet, so import it from <a href="https://github.com/vugn/tender" target="_blank" rel="noreferrer">its repository</a>.</p>
+            <p>Get it with <code>npm install @tenderlabs/tender</code>. It is <a href="https://www.npmjs.com/package/@tenderlabs/tender" target="_blank" rel="noreferrer">on npm</a>.</p>
           </div>
           <figure>
-            <pre tabindex="0"><code id="snippet">import { createTender } from "./engine/index.mjs";
+            <pre tabindex="0"><code id="snippet">import { createTender } from "@tenderlabs/tender";
 
 const tender = createTender({
   secret: process.env.AGENT_SECRET,
@@ -283,15 +281,10 @@ const tender = createTender({
 });
 
 const { response, receipt } = await tender.fetch(
-  "http://127.0.0.1:4413/check",
-  {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ iban: "DE89 3704 0044 0532 0130 00" }),
-  },
+  "https://stellar.org/x402-demo/api/protected/testnet",
 );
 
-console.log(await response.json(), receipt.payment.tx);</code></pre>
+console.log(await response.text(), receipt.payment.tx);</code></pre>
             <figcaption><button type="button" class="plain" id="copy">Copy the code</button></figcaption>
           </figure>
         </div>
