@@ -229,8 +229,11 @@ fieldset:disabled :is(button, label, input) {
   left: 0;
   display: grid;
   justify-items: center;
-  padding: 0.35rem 1.1rem;
-  background: radial-gradient(closest-side, rgb(7 23 28 / 0.92) 68%, transparent); /* the lines stay behind the words */
+  padding: 0 0.3rem;
+  border-radius: 0.6rem;
+  /* The notes stay behind the words, up to the last letter. The edge is soft, so this does not look like a box. */
+  background: rgb(7 23 28 / 0.92);
+  box-shadow: 0 0 0.7rem 0.35rem rgb(7 23 28 / 0.92);
   line-height: 1.25;
   white-space: nowrap;
   transition: opacity 0.35s;
