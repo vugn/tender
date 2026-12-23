@@ -1,0 +1,48 @@
+Full testnet run on 23 December 2026. The one transaction hash is written as a link; the rest is as printed.
+
+$ npx -y @wasit-dev/cli@0.8.0 run --start
+[service] 
+[service] > tender@0.1.0 start
+[service] > node shop/server.mjs
+[service] 
+[service] seller: facilitator x402.org (public, testnet only, no key), https://www.x402.org/facilitator: stellar:testnet exact, x402 v2, fees sponsored: yes
+[service] seller ready on http://127.0.0.1:4413/check (POST, $0.01, stellar:testnet, lifetime 60 s); payTo GDQJRJ5ECI7QL4P3EAH43SBYINJLPOOO3LT5TGG47GCOC6DLBPSXZYXZ (pinned in wasit.config.json: testnet)
+Payment tier on stellar:testnet (test network): test funds. Payer GCKRAGA6S4B6MZDW647SH2DE4ACK2CKQNESLRZUI2P4P4WZA6BFO3F6N; at most $1.00 per payment; this run could spend up to $0.045 of the $5.00 cap.
+Caps: $1.00 a payment, $5.00 this run.
+Pinned: payTo GDQJRJ5ECI7QL4P3EAH43SBYINJLPOOO3LT5TGG47GCOC6DLBPSXZYXZ, asset CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.
+  check: pays "GDQJRJ5ECI7QL4P3EAH43SBYINJLPOOO3LT5TGG47GCOC6DLBPSXZYXZ" in "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", up to $0.045
+    X402-06 100000, X402-07 100000, X402-09 50000, X402-10 100000, X402-11 100000 (base units)
+Worst case: $0.045 of $5.00.
+X402-11: the payment was sent with the request the service must refuse (HTTP 400); reading the chain once a ledger until its authorization expires at ledger 6397472, for at most 360 s.
+Environment testnet: http://127.0.0.1:4413
+Network: stellar:testnet (test network)
+Endpoints: 1
+  check  x402  POST /check
+Tier: payment on stellar:testnet. The run charged $0.045 of the $5.00 cap, at most $1.00 a payment; every signature is counted as if it settled.
+
+check  x402  POST /check: conformant
+  PASS  X402-01  402 Response Status
+        Server responded with 402 as required.
+  PASS  X402-02  Payment Header Present
+        Payment header found.
+  PASS  X402-03  Header Payload Decodable
+        Header decoded to valid JSON.
+  PASS  X402-04  Required Fields Present
+        All required v2 fields present.
+  PASS  X402-05  Network Identifier Valid
+        Network identifier "stellar:testnet" is valid.
+  PASS  X402-06  Signature Resubmit Accepted
+        Valid payment accepted (HTTP 200) and settled on-chain for exactly the advertised 100000 base units of CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA to GDQJRJ5ECI7QL4P3EAH43SBYINJLPOOO3LT5TGG47GCOC6DLBPSXZYXZ, verified from the transfer event (tx https://stellar.expert/explorer/testnet/tx/cc110f4f69d23a17fa52944603579e1154104376f682340783055765b934d491).
+  PASS  X402-07  Invalid Signature Rejected
+        Payment with a corrupted authorization signature correctly rejected (HTTP 402: invalid_exact_stellar_payload_simulation_failed).
+  PASS  X402-08  Payment Replay Rejected
+        The same payment, sent again, was refused (HTTP 402: invalid_exact_stellar_payload_simulation_failed).
+  PASS  X402-09  Underpayment Rejected
+        A validly signed payment for 50000 of the advertised 100000 base units was refused (HTTP 402: invalid_exact_stellar_payload_wrong_amount).
+  PASS  X402-10  Expired Authorization Rejected
+        A payment whose authorization had expired was refused (HTTP 402: invalid_exact_stellar_payload_simulation_failed).
+  PASS  X402-11  Rejected Request Not Settled
+        The request the config declares invalid was refused (HTTP 400: iban must be a bank account number, such as DE89 3704 0044 0532 0130 00), and the payment was not taken: its authorization expired at ledger 6397472 unused (read at ledger 6397473, in the same read that found X402-06's used authorization); no transfer of it to payTo was recorded, and the payer's balance did not fall by it.
+
+Summary: 1 graded.
+Result: 1 graded (exit 0).

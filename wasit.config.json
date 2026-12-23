@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "service": {
+    "start": "npm start",
+    "ready": {
+      "url": "http://127.0.0.1:4413/health",
+      "timeoutSeconds": 60
+    }
+  },
+  "defaultEnvironment": "testnet",
+  "environments": {
+    "testnet": {
+      "baseUrl": "http://127.0.0.1:4413",
+      "network": "stellar:testnet",
+      "operatedByMe": true,
+      "pinned": {
+        "payTo": "GDQJRJ5ECI7QL4P3EAH43SBYINJLPOOO3LT5TGG47GCOC6DLBPSXZYXZ",
+        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+      }
+    },
+    "mainnet": {
+      "baseUrl": "http://127.0.0.1:4414",
+      "network": "stellar:pubnet",
+      "operatedByMe": true,
+      "rpcUrl": "https://mainnet.sorobanrpc.com",
+      "maxRunUsd": 1,
+      "pinned": {
+        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      }
+    }
+  },
+  "endpoints": [
+    {
+      "name": "check",
+      "protocol": "x402",
+      "path": "/check",
+      "method": "POST",
+      "body": {
+        "iban": "DE89 3704 0044 0532 0130 00"
+      },
+      "reject": {
+        "body": {
+          "note": "no account number here"
+        },
+        "note": "a body without an account number must be refused, and not charged"
+      }
+    }
+  ]
+}

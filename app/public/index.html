@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tender: your agent has euros, the shop wants dollars</title>
+    <meta name="description" content="Tender lets an AI agent that holds euros buy from a shop that charges dollars. Watch it convert and pay on Stellar testnet, then connect it to your own agent." />
+    <meta name="theme-color" content="#07171c" />
+    <!-- Placeholder: the name's first letter, until there is a logo. -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e9f2f0'/%3E%3Cpath d='M7 8h18v5h-6.300v12h-5.400V13H7z' fill='%2307171c'/%3E%3C/svg%3E" />
+    <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#order">Skip to the purchase</a>
+
+    <header class="top">
+      <a class="wordmark" href="#top">Tender</a>
+      <nav aria-label="On this page">
+        <a href="#without">How it works</a>
+        <a href="#try">Try it</a>
+        <a href="#agent">Your agent</a>
+        <a href="#shops">For shops</a>
+      </nav>
+      <p class="network" id="network">Connecting to Stellar testnet</p>
+      <button type="button" class="plain" id="motion" hidden>Stop the motion</button>
+    </header>
+
+    <main>
+      <div class="scene">
+        <div class="backdrop" aria-hidden="true">
+          <div class="stage" id="stage" data-act="opening">
+            <canvas></canvas>
+            <div class="tags">
+              <p data-tag="agent"><span>Your agent</span><b data-figure="cost"></b></p>
+              <p data-tag="tender"><span>Tender</span><b data-figure="rate"></b></p>
+              <p data-tag="shop"><span class="open">The shop</span><span class="closed">Dollars only</span><b data-figure="price"></b></p>
+            </div>
+          </div>
+        </div>
+
+        <section class="act opening" id="top" data-act="opening" aria-labelledby="title">
+          <div class="pin">
+            <div class="words">
+              <h1 id="title">
+                <span>Your agent</span> <span>has euros.</span> <span>The shop</span> <span>wants dollars.</span>
+                <span>Tender pays.</span>
+              </h1>
+              <p class="lead">
+                Tender is a payment tool for AI agents. It trades just enough of the money your agent holds for the money the
+                shop asks for, then pays. You set the limit.
+              </p>
+              <p class="ways">
+                <a class="button" href="#try">Buy something with it</a>
+                <a class="second" href="#agent">Give it to your agent</a>
+              </p>
+            </div>
+            <div class="view"></div>
+          </div>
+        </section>
+
+        <section class="act" id="without" data-act="without" aria-labelledby="without-title">
+          <div class="pin">
+            <div class="words">
+              <h2 id="without-title">Without Tender, the shop says no</h2>
+              <p>
+                Some shops now sell to software instead of people: one check, one data point, one article, paid per request.
+                Their prices are mostly in dollars.
+              </p>
+              <p>An agent that holds euros can read the price, but it cannot pay it. Somebody has to buy dollars for it first.</p>
+            </div>
+            <div class="view"></div>
+          </div>
+        </section>
+
+        <section class="act" id="with" data-act="with" aria-labelledby="with-title">
+          <div class="pin">
+            <div class="words">
+              <h2 id="with-title">With Tender, it goes through</h2>
+              <ol class="lines">
+                <li>The agent asks Tender to buy. Tender reads the price and compares it with your limit.</li>
+                <li>It trades just enough euros on Stellar's exchange. This is where the note becomes dollars.</li>
+                <li>The shop receives exactly its price, and the agent receives what it came for.</li>
+              </ol>
+            </div>
+            <div class="view"></div>
+          </div>
+        </section>
+
+        <section class="act try" id="try" data-act="try" aria-labelledby="try-title">
+          <div class="pin">
+            <div class="words">
+              <h2 id="try-title">Your turn: be the agent</h2>
+              <p>
+                This sample shop sells one thing. It tells you if a bank account number was typed correctly, for $0.01. You
+                hold test euros, so no real money moves.
+              </p>
+
+              <form class="order" id="order" novalidate>
+                <fieldset id="fields">
+                  <legend class="hidden">Buy an account check</legend>
+
+                  <div class="field number">
+                    <label for="iban">Account number to check</label>
+                    <input id="iban" name="iban" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" value="DE89 3704 0044 0532 0130 00" aria-describedby="iban-error" />
+                    <p class="problem" id="iban-error"></p>
+                    <p class="samples">
+                      <button type="button" class="plain" data-iban="FR14 2004 1010 0505 0001 3M02 606">Try a French one</button>
+                      <button type="button" class="plain" data-iban="DE89 3704 0044 0532 0130 01">Try a wrong digit</button>
+                    </p>
+                  </div>
+
+                  <div class="field" role="radiogroup" aria-labelledby="spend-label">
+                    <span class="label" id="spend-label">Pay with</span>
+                    <div class="choice">
+                      <label><input type="radio" name="spend" value="TEUR" checked /><span>Euros</span></label>
+                      <label><input type="radio" name="spend" value="XLM" /><span>Lumens</span></label>
+                    </div>
+                  </div>
+
+                  <div class="field limit">
+                    <label for="limit">Limit (at most 0.05)</label>
+                    <div class="amount">
+                      <input id="limit" name="limit" inputmode="decimal" autocomplete="off" value="0.05" aria-describedby="limit-unit limit-error" />
+                      <span id="limit-unit">euros</span>
+                    </div>
+                    <p class="problem" id="limit-error"></p>
+                  </div>
+
+                  <dl class="bill" id="bill">
+                    <div><dt>Price</dt><dd data-figure="price">$0.01</dd></div>
+                    <div><dt>You pay</dt><dd data-figure="cost">Asking</dd></div>
+                    <div><dt id="rate-unit">For 1 euro</dt><dd data-figure="rate">Asking</dd></div>
+                  </dl>
+
+                  <button class="button" id="buy">Buy the check</button>
+                </fieldset>
+                <p class="outcome" id="outcome" role="status">A purchase usually takes 15 to 25 seconds.</p>
+              </form>
+              <p class="purse"><span id="purse">Reading the wallet</span> <span id="till"></span></p>
+            </div>
+            <div class="view"></div>
+            <div class="progress">
+              <h3 class="hidden">The purchase, step by step</h3>
+              <ol class="steps" id="steps">
+                <li data-step="price">
+                  <h4>Ask the price</h4>
+                  <p data-idle="The shop names it before it does any work."></p>
+                </li>
+                <li data-step="rate">
+                  <h4>Find the rate</h4>
+                  <p data-idle="Stellar's exchange says what covers it."></p>
+                </li>
+                <li data-step="convert">
+                  <h4>Buy the dollars</h4>
+                  <p data-idle="One trade for exactly the amount needed."></p>
+                </li>
+                <li data-step="pay">
+                  <h4>Pay the shop</h4>
+                  <p data-idle="Signed once, for this amount and shop only."></p>
+                </li>
+                <li data-step="answer">
+                  <h4>Get the answer</h4>
+                  <p data-idle="The shop hands over what you bought."></p>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="receipts" id="receipts" aria-labelledby="receipts-title">
+        <div class="heading">
+          <h2 id="receipts-title">Receipts</h2>
+          <p>Each rosette is drawn from the payment's own transaction hash.</p>
+          <button type="button" class="plain" id="clear" hidden>Clear the list</button>
+        </div>
+        <p class="empty" id="no-receipts">Nothing bought yet. Buy the check above and its receipt prints here.</p>
+        <ul class="papers" id="papers"></ul>
+      </section>
+
+      <section class="agent" id="agent" aria-labelledby="agent-title">
+        <div class="heading">
+          <h2 id="agent-title">Give it to your agent</h2>
+          <p>No account, no email, no password. The agent's wallet is the account, and you decide what goes in.</p>
+        </div>
+
+        <ol class="setup">
+          <li>
+            <h3>Open a wallet for it</h3>
+            <p>
+              A Stellar wallet that only the agent uses, with only the money it may spend. For testing, this makes one and fills
+              it with test money:
+            </p>
+            <pre tabindex="0"><code>npm install
+npm run setup</code></pre>
+          </li>
+          <li>
+            <h3>Set its limits</h3>
+            <p>
+              One for each purchase, one for all purchases together. They are in <code>.mcp.json</code>, or behind the command
+              that starts Tender. The agent can ask for less, never for more.
+            </p>
+            <pre tabindex="0"><code>--limit TEUR=0.05
+--budget TEUR=0.50</code></pre>
+          </li>
+          <li>
+            <h3>Connect it and ask</h3>
+            <p>
+              Start Claude Code in this folder and allow Tender. Then say what you need in your own words. Any other app that
+              speaks MCP can use the same server.
+            </p>
+            <pre tabindex="0"><code>claude</code></pre>
+          </li>
+        </ol>
+
+        <figure class="talk" id="talk">
+          <ol>
+            <li class="you">
+              <h3>You</h3>
+              <p>
+                I am about to pay an invoice to DE89 3704 0044 0532 0130 01. Is that account number right? Spend at most 2 euro
+                cents to find out, and answer in two short sentences.
+              </p>
+            </li>
+            <li class="tool">
+              <h3>Claude uses Tender</h3>
+              <p>Buy a check of this number, pay with TEUR, at most 0.02.</p>
+              <svg class="passage" viewBox="0 0 400 56" aria-hidden="true">
+                <path class="way" d="M0 28H400" />
+                <g class="slip euro"><rect x="-38" y="-16" width="76" height="32" rx="2" /><use href="#rosette" transform="translate(-19 0) scale(.6)" /></g>
+                <g class="slip dollar"><rect x="-38" y="-16" width="76" height="32" rx="2" /><use href="#rosette" transform="translate(-19 0) scale(.6)" /></g>
+                <g class="gate" transform="translate(200 28)"><use href="#rosette" transform="scale(1.35)" /></g>
+              </svg>
+              <p>
+                Bought. The seller got 0.01 USDC. It cost 0.0093867 TEUR.
+                <a href="https://stellar.expert/explorer/testnet/tx/a6cefe052e4f2867f404f55595b682ccc1ea3205d8743220ab79194c33d5a6bd" target="_blank" rel="noreferrer">Conversion</a>
+                <a href="https://stellar.expert/explorer/testnet/tx/cb4b71047b250780584917cede7db86b0ff4a67876ece659ca8d83b39a606a90" target="_blank" rel="noreferrer">Payment</a>
+              </p>
+            </li>
+            <li class="claude">
+              <h3>Claude</h3>
+              <p>
+                No, <strong>DE89 3704 0044 0532 0130 01 is not valid</strong>: the check digits don't add up, so at least one
+                character is wrong, and you should confirm the number with the payee through a contact you already trust before
+                paying. The check cost 0.0093867 TEUR (under your 2-cent cap) on the Stellar testnet.
+              </p>
+            </li>
+          </ol>
+          <figcaption>
+            <span>
+              A real conversation in Claude Code, recorded on 23 December 2026. It took 21 seconds and paid with test money. TEUR
+              is this demo's test euro.
+            </span>
+            <button type="button" class="plain" id="replay">Play it again</button>
+          </figcaption>
+        </figure>
+
+        <div class="code" id="code">
+          <div>
+            <h3>Or call it from your own code</h3>
+            <p>
+              Use <code>tender.fetch</code> where you would use <code>fetch</code>. A free answer costs nothing. A price is paid
+              from the first currency in <code>limits</code> that covers it, and a currency without a limit is never converted.
+            </p>
+            <p>It is not on npm yet, so import it from this repository.</p>
+          </div>
+          <figure>
+            <pre tabindex="0"><code id="snippet">import { createTender } from "./engine/index.mjs";
+
+const tender = createTender({
+  secret: process.env.AGENT_SECRET,
+  network: "stellar:testnet",
+  limits: { XLM: "0.10", EURC: "0.05" },
+});
+
+const { response, receipt } = await tender.fetch(
+  "http://127.0.0.1:4413/check",
+  {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ iban: "DE89 3704 0044 0532 0130 00" }),
+  },
+);
+
+console.log(await response.json(), receipt.payment.tx);</code></pre>
+            <figcaption><button type="button" class="plain" id="copy">Copy the code</button></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="stops" id="stops" aria-labelledby="stops-title">
+        <div class="heading">
+          <h2 id="stops-title">What stops a purchase</h2>
+          <p>Each button makes a real attempt.</p>
+        </div>
+        <ul>
+          <li data-trial='{"spend":"TEUR","limit":"0.001"}'>
+            <svg viewBox="0 0 320 120" aria-hidden="true">
+              <path class="scale" d="M10 84H310M10 78v12M40 81v6M70 81v6M100 81v6M130 81v6M160 81v6M190 81v6M220 81v6M250 81v6M280 81v6M310 78v12" />
+              <rect class="wanted" x="10" y="46" width="282" height="24" rx="2" />
+              <g class="paid"><rect x="10" y="46" width="282" height="24" rx="2" /></g>
+              <path class="mark" d="M40 26V94" />
+              <text x="48" y="36">limit €0.001</text>
+              <text id="drawn-price" x="292" y="110" text-anchor="end">price €0.0094</text>
+            </svg>
+            <div>
+              <h3>The price is over your limit</h3>
+              <p>Tender compares the full price with your limit before anything moves, and the conversion can never cost more either.</p>
+              <button type="button" class="attempt">Buy with a limit of 0.001</button>
+              <p class="verdict" role="status"></p>
+            </div>
+          </li>
+          <li data-trial='{"shop":"fake-dollar"}'>
+            <svg viewBox="0 0 320 120" aria-hidden="true">
+              <defs>
+                <radialGradient id="beam"><stop offset=".2" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+                <mask id="lamp" maskUnits="userSpaceOnUse" x="-40" y="-20" width="400" height="160"><circle class="lamp" cx="85" cy="60" r="82" fill="url(#beam)" /></mask>
+              </defs>
+              <g class="sheet"><rect x="12" y="26" width="140" height="68" rx="3" /><text x="142" y="86" text-anchor="end">USDC</text><text x="12" y="114">real</text></g>
+              <g class="sheet"><rect x="168" y="26" width="140" height="68" rx="3" /><text x="298" y="86" text-anchor="end">USDC</text><text x="168" y="114">fake</text></g>
+              <g mask="url(#lamp)">
+                <rect class="air" x="-40" y="-20" width="400" height="160" />
+                <g class="glows"><rect x="12" y="26" width="140" height="68" rx="3" /><use href="#rosette" transform="translate(48 60) scale(1.25)" /><path d="M88 38h54M88 45h54M88 52h54M88 59h54" /></g>
+              </g>
+            </svg>
+            <div>
+              <h3>The dollar is fake</h3>
+              <p>Anyone can issue a token and call it USDC. Tender knows the real issuers and refuses every other token.</p>
+              <button type="button" class="attempt">Visit a shop that wants fake dollars</button>
+              <p class="verdict" role="status"></p>
+            </div>
+          </li>
+          <li data-trial='{"iban":"not an account number"}'>
+            <svg viewBox="0 0 320 120" aria-hidden="true">
+              <path class="way" d="M20 60H262" />
+              <g class="returns"><rect x="30" y="34" width="110" height="52" rx="3" /><use href="#rosette" transform="translate(58 60)" /><path d="M90 44h40M90 50h40M90 56h40" /></g>
+              <path class="door" d="M262 14h44v92h-44z" />
+              <path class="gap" d="M262 32v56" />
+            </svg>
+            <div>
+              <h3>The shop cannot deliver</h3>
+              <p>No answer, no payment. The dollars stay in the wallet and pay for the next purchase.</p>
+              <button type="button" class="attempt">Send a request the shop refuses</button>
+              <p class="verdict" role="status"></p>
+            </div>
+          </li>
+        </ul>
+        <p class="more">
+          It also stops when nobody sells the currency the shop wants, when the rate moves more than 1% after the quote, and when
+          a shop asks for a payment that stays valid longer than ten minutes.
+        </p>
+      </section>
+
+      <section class="shops" id="shops" aria-labelledby="shops-title">
+        <div class="pitch">
+          <h2 id="shops-title">Shops install nothing</h2>
+          <p>
+            Tender sits with the buyer. A shop that takes x402 payments on Stellar sees a normal payment in its own currency, and
+            never learns that it started as euros.
+          </p>
+          <p>
+            To start selling this way, a shop needs a Stellar wallet, a payment service that settles x402, and a price tag. The
+            sample shop in the <code>shop</code> folder has all three.
+          </p>
+        </div>
+        <figure>
+          <pre tabindex="0"><code>"POST /check": {
+  accepts: {
+    scheme: "exact",
+    price: "$0.01",
+    network: "stellar:testnet",
+    payTo: "the shop's wallet address",
+  },
+}</code></pre>
+          <figcaption>The price tag of the shop on this page</figcaption>
+        </figure>
+        <svg class="lanes" id="lanes" viewBox="0 0 1360 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <clipPath id="before-first"><path d="M-1500 0H1000V240H-1500z" /></clipPath>
+          <clipPath id="after-first"><path d="M1000 0H1300V240H1000z" /></clipPath>
+          <clipPath id="before-second"><path d="M-1500 0H900V260H-1500z" /></clipPath>
+          <clipPath id="after-second"><path d="M900 0H1300V260H900z" /></clipPath>
+          <clipPath id="before-shop"><path d="M-1500 0H1300V240H-1500z" /></clipPath>
+          <path class="strands euro" d="M-1400 6C-1000 16 -460 34 -40 6C380 -22 700 80 1000 52.8M-1400 12C-1000 22 -460 39 -40 13C380 -13 700 84 1000 54.1M-1400 18C-1000 28 -460 44 -40 20C380 -4 700 88 1000 55.4M-1400 24C-1000 34 -460 49 -40 27C380 5 700 92 1000 56.7M-1400 30C-1000 40 -460 54 -40 34C380 14 700 96 1000 58M-1400 36C-1000 46 -460 59 -40 41C380 23 700 100 1000 59.3M-1400 42C-1000 52 -460 64 -40 48C380 32 700 104 1000 60.6M-1400 48C-1000 58 -460 69 -40 55C380 41 700 108 1000 61.9M-1400 54C-1000 64 -460 74 -40 62C380 50 700 112 1000 63.2" />
+          <path class="strands lumen" d="M-1400 166C-1000 160 -380 176 -40 186C300 196 620 130 900 178.8M-1400 172C-1000 166 -380 181 -40 193C300 205 620 134 900 180.1M-1400 178C-1000 172 -380 186 -40 200C300 214 620 138 900 181.4M-1400 184C-1000 178 -380 191 -40 207C300 223 620 142 900 182.7M-1400 190C-1000 184 -380 196 -40 214C300 232 620 146 900 184M-1400 196C-1000 190 -380 201 -40 221C300 241 620 150 900 185.3M-1400 202C-1000 196 -380 206 -40 228C300 250 620 154 900 186.6M-1400 208C-1000 202 -380 211 -40 235C300 259 620 158 900 187.9M-1400 214C-1000 208 -380 216 -40 242C300 268 620 162 900 189.2" />
+          <path class="strands dollar" d="M-1400 92C-1000 92 -500 88 -40 96C420 104 820 60 1300 112.4M-1400 98C-1000 98 -500 93 -40 103C420 113 820 66 1300 114.3M-1400 104C-1000 104 -500 98 -40 110C420 122 820 72 1300 116.2M-1400 110C-1000 110 -500 103 -40 117C420 131 820 78 1300 118.1M-1400 116C-1000 116 -500 108 -40 124C420 140 820 84 1300 120M-1400 122C-1000 122 -500 113 -40 131C420 149 820 90 1300 121.9M-1400 128C-1000 128 -500 118 -40 138C420 158 820 96 1300 123.8M-1400 134C-1000 134 -500 123 -40 145C420 167 820 102 1300 125.7M-1400 140C-1000 140 -500 128 -40 152C420 176 820 108 1300 127.6M1000 52.8C1110 31.2 1170 90 1300 94.4M1000 54.1C1110 34.4 1170 93 1300 96.3M1000 55.4C1110 37.6 1170 96 1300 98.2M1000 56.7C1110 40.8 1170 99 1300 100.1M1000 58C1110 44 1170 102 1300 102M1000 59.3C1110 47.2 1170 105 1300 103.9M1000 60.6C1110 50.4 1170 108 1300 105.8M1000 61.9C1110 53.6 1170 111 1300 107.7M1000 63.2C1110 56.8 1170 114 1300 109.6M900 178.8C1040 190.2 1150 126 1300 130.4M900 180.1C1040 193.4 1150 129 1300 132.3M900 181.4C1040 196.6 1150 132 1300 134.2M900 182.7C1040 199.8 1150 135 1300 136.1M900 184C1040 203 1150 138 1300 138M900 185.3C1040 206.2 1150 141 1300 139.9M900 186.6C1040 209.4 1150 144 1300 141.8M900 187.9C1040 212.6 1150 147 1300 143.7M900 189.2C1040 215.8 1150 150 1300 145.6" />
+          <g class="middle dollar" clip-path="url(#before-shop)"><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /></g>
+          <g class="first euro" clip-path="url(#before-first)"><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /></g>
+          <g class="first dollar" clip-path="url(#after-first)"><use href="#note" class="ride" /><use href="#note" class="ride" /></g>
+          <g class="second lumen" clip-path="url(#before-second)"><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /><use href="#note" class="ride" /></g>
+          <g class="second dollar" clip-path="url(#after-second)"><use href="#note" class="ride" /><use href="#note" class="ride" /></g>
+          <g class="gate" transform="translate(1000 58)"><use href="#rosette" transform="scale(1.35)" /></g>
+          <g class="gate" transform="translate(900 184)"><use href="#rosette" transform="scale(1.35)" /></g>
+          <path class="door" d="M1300 34h44v172h-44z" />
+          <path class="gap" d="M1300 90v60" />
+        </svg>
+        <div class="mainnet">
+          <h3>The same trade with real money</h3>
+          <p class="statement" id="mainnet">Reading the rate on Stellar's main network</p>
+          <p id="mainnet-note">This page only reads that rate. Everything it buys is paid with test money.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Everything on this page is bought on Stellar testnet, where money has no value. The euro is a stand-in issued by this
+        demo and priced at the real euro rate each time it starts, because Circle's test euro has no working market there.
+      </p>
+      <p>The check tells you whether an account number was typed correctly. It cannot tell you whether the account is open.</p>
+      <p id="accounts"></p>
+    </footer>
+
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="note" overflow="visible">
+        <rect x="-46" y="-20" width="92" height="40" rx="3" />
+        <use href="#rosette" transform="translate(-22 0) scale(.72)" />
+        <path d="M8 -9h28M8 -3h28M8 3h28" />
+      </symbol>
+      <symbol id="rosette" viewBox="-24 -24 48 48" width="48" height="48" x="-24" y="-24" overflow="visible">
+        <g id="petals">
+          <ellipse rx="22" ry="8" />
+          <ellipse rx="22" ry="8" transform="rotate(30)" />
+          <ellipse rx="22" ry="8" transform="rotate(60)" />
+          <ellipse rx="22" ry="8" transform="rotate(90)" />
+          <ellipse rx="22" ry="8" transform="rotate(120)" />
+          <ellipse rx="22" ry="8" transform="rotate(150)" />
+        </g>
+        <use href="#petals" transform="rotate(15) scale(.72)" />
+      </symbol>
+    </svg>
+
+    <template id="paper">
+      <li class="paper">
+        <canvas aria-hidden="true"></canvas>
+        <div class="print">
+          <h3 class="found"></h3>
+          <p class="checked"></p>
+          <p class="reason"></p>
+          <dl>
+            <div><dt>Paid with</dt><dd class="spent"></dd></div>
+            <div><dt>Shop received</dt><dd class="got"></dd></div>
+            <div><dt>Took</dt><dd class="took"></dd></div>
+          </dl>
+          <p class="proof"></p>
+        </div>
+      </li>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tender": {
+      "command": "node",
+      "args": ["mcp/server.mjs", "--limit", "TEUR=0.05", "--budget", "TEUR=0.50"]
+    }
+  }
+}
