@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { buyForReal, openWallet } from "../scripts/mainnet.mjs";
+import { openWallet } from "../mcp/wallet.mjs";
+import { buyForReal } from "../scripts/mainnet.mjs";
 
 function standIn(holds, answers) {
   const seen = { said: [], asked: [], bought: [], paid: [] };

@@ -92,7 +92,7 @@ test("the workflow keeps every key in its place, and every action is pinned to a
 
 test("dependencies are pinned to exact versions, install scripts off", () => {
   const pkg = JSON.parse(read("package.json"));
-  for (const [name, version] of Object.entries(pkg.dependencies)) {
+  for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
     assert.match(version, /^\d+\.\d+\.\d+$/, `${name} ${version}`);
   }
   assert.match(read(".npmrc"), /ignore-scripts=true/);

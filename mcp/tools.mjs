@@ -2,6 +2,7 @@
 // nothing the agent says can raise them.
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
+import pkg from "../package.json" with { type: "json" };
 import { Declined } from "../engine/index.mjs";
 
 const LONGEST_ANSWER = 20_000; // characters. More than this would crowd out the rest of the agent's conversation.
@@ -15,12 +16,12 @@ const LONGEST_ANSWER = 20_000; // characters. More than this would crowd out the
  */
 export function createServer({ tender, limits, example = "", ready = () => {} }) {
   const codes = Object.keys(limits);
-  const server = new McpServer({ name: "tender", title: "Tender", version: "0.1.0" });
+  const server = new McpServer({ name: "tender", title: "Tender", version: pkg.version });
 
   const order = {
     url: z.url({ protocol: /^https?$/ }).describe("The web address that asks for a payment"),
     body: z.record(z.string(), z.unknown()).optional().describe("JSON to send. With it the request is a POST, without it a GET."),
-    pay_with: z.enum(codes).default(codes[0]).describe("The currency to spend from the wallet. TEUR is the test euro, XLM is lumens."),
+    pay_with: z.enum(codes).default(codes[0]).describe("The currency to spend from the wallet. XLM is lumens, EURC is Circle's euro, TEUR is a test euro."),
   };
   const request = (body) =>
     body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
@@ -46,10 +47,10 @@ export function createServer({ tender, limits, example = "", ready = () => {} })
     "get_wallet",
     {
       title: "Look at the wallet",
-      description: "Says what the wallet holds, the most one purchase may cost and what is left to spend in this session.",
+      description: "Says the wallet's address, what it holds, the most one purchase may cost and what is left to spend in this session.",
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    async () => say(`The wallet holds ${list(await tender.balances())}.`, `One purchase may cost at most ${list(limits)}.`, left()),
+    async () => say(`The wallet ${tender.address} holds ${list(await tender.balances())}.`, `One purchase may cost at most ${list(limits)}.`, left()),
   );
 
   tool(

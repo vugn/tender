@@ -74,31 +74,25 @@ On 23 December 2026 it bought that page twice. The wallet held no dollars before
 Tender is also an [MCP](https://modelcontextprotocol.io) server, so Claude and other apps can buy with it from a normal sentence. There is no account, email or password: the agent's wallet is the account.
 
 ```sh
-npm ci
-npm run setup   # makes a test wallet and fills it with test money
-claude          # Claude Code finds the server in .mcp.json and asks you to allow it
+claude mcp add tender -- npx -y @tenderlabs/tender
 ```
-
-Then ask, for example: "Is DE89 3704 0044 0532 0130 01 a correct account number? Spend at most 2 euro cents to find out." On 23 December 2026 Claude answered that in 21 seconds with a real testnet purchase. The conversation is on the demo page, unedited, with links to [its conversion](https://stellar.expert/explorer/testnet/tx/a6cefe052e4f2867f404f55595b682ccc1ea3205d8743220ab79194c33d5a6bd) and [its payment](https://stellar.expert/explorer/testnet/tx/cb4b71047b250780584917cede7db86b0ff4a67876ece659ca8d83b39a606a90).
-
-From any other folder:
-
-```sh
-claude mcp add tender -- node /path/to/tender/mcp/server.mjs --limit TEUR=0.02 --budget TEUR=0.10
-```
+The first use makes a test wallet for the agent and fills it with free test lumens. Then ask, for example: "What does https://stellar.org/x402-demo/api/protected/testnet cost? Buy it if it is under 2 cents."
 
 Other apps that speak MCP take the same thing as JSON:
 
 ```json
 {
   "mcpServers": {
-    "tender": {
-      "command": "node",
-      "args": ["/path/to/tender/mcp/server.mjs", "--limit", "TEUR=0.02", "--budget", "TEUR=0.10"]
-    }
+    "tender": { "command": "npx", "args": ["-y", "@tenderlabs/tender"] }
   }
 }
 ```
+For real money you choose the network and the limits yourself:
+
+```sh
+npx -y @tenderlabs/tender --network mainnet --limit EURC=0.05 --budget EURC=0.50
+```
+Run in a terminal, this shows the wallet's address, so you can send it money, and the command that connects your agent. The key is made on your computer and stays in `~/.tender`. Nobody has audited this code, so keep only what you can afford to lose in that wallet. To use a wallet you already have, set `AGENT_SECRET`.
 
 | Tool | What it does |
 | --- | --- |
@@ -106,16 +100,22 @@ Other apps that speak MCP take the same thing as JSON:
 | `get_price` | Asks an address for its price and says what that costs in the wallet's money. Pays nothing. |
 | `buy` | Converts, pays, and returns the seller's answer with links to both transactions. |
 
-You set the limits when you start the server, for this folder in `.mcp.json`, and nothing the agent says can raise them. `--limit` is the most one purchase may cost and `--budget` the most all purchases may cost until the server stops. Without them it is 0.05 and 0.50, in test euros or lumens. Name a currency in `--limit` and only the currencies you name can be spent.
+You set the limits when you start the server, and nothing the agent says can raise them. `--limit` is the most one purchase may cost and `--budget` the most all purchases may cost until the server stops. Without `--budget` it is ten times the limit. On testnet the limit is 0.05 XLM unless you set one. Only the currencies you name in `--limit` can be spent.
 
-The agent chooses the address, so these tools can open any web address your computer can reach, including services on the computer itself. The server uses the same test wallet as the demo page: buy with one of them at a time.
+The agent chooses the address, so these tools can open any web address your computer can reach, including services on the computer itself. Connect one app at a time to a wallet.
+
+### With the demo's test euros
+
+In a copy of this repository, `npm ci`, `npm run setup` and `claude` are enough: Claude Code finds the demo's own server in `.mcp.json`. It spends test euros and knows the sample shop. On 23 December 2026 it was asked "Is DE89 3704 0044 0532 0130 01 a correct account number? Spend at most 2 euro cents to find out." and answered in 21 seconds with a real testnet purchase. The conversation is on the demo page, unedited, with links to [its conversion](https://stellar.expert/explorer/testnet/tx/a6cefe052e4f2867f404f55595b682ccc1ea3205d8743220ab79194c33d5a6bd) and [its payment](https://stellar.expert/explorer/testnet/tx/cb4b71047b250780584917cede7db86b0ff4a67876ece659ca8d83b39a606a90). It uses the same wallet as the demo page, so buy with one of them at a time.
 
 ## Use it in your own code
 
-Tender is not on npm yet. Import it from this repository.
+```sh
+npm install @tenderlabs/tender
+```
 
 ```js
-import { createTender } from "./engine/index.mjs";
+import { createTender } from "@tenderlabs/tender";
 
 const tender = createTender({
   secret: process.env.AGENT_SECRET,

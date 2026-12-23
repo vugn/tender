@@ -1,11 +1,39 @@
 {
-  "name": "tender",
+  "name": "@tenderlabs/tender",
   "version": "0.1.0",
-  "private": true,
-  "type": "module",
   "description": "Pay any x402 price on Stellar with the money your agent already holds.",
+  "keywords": [
+    "x402",
+    "stellar",
+    "mcp",
+    "ai-agent",
+    "payments",
+    "usdc",
+    "eurc"
+  ],
+  "homepage": "https://tender.randa.my.id",
+  "bugs": "https://github.com/vugn/tender/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vugn/tender.git"
+  },
   "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "exports": "./engine/index.mjs",
+  "bin": {
+    "tender": "mcp/cli.mjs"
+  },
+  "files": [
+    "engine",
+    "mcp",
+    "!mcp/server.mjs"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "start": "node shop/server.mjs",
     "demo": "node app/server.mjs",
@@ -18,13 +46,12 @@
     "@modelcontextprotocol/server": "2.6.0",
     "@stellar/stellar-sdk": "16.4.1",
     "@x402/core": "2.31.0",
-    "@x402/express": "2.31.0",
     "@x402/stellar": "2.31.0",
-    "express": "5.3.0",
-    "three": "0.188.0",
     "zod": "4.6.7"
   },
-  "engines": {
-    "node": ">=22"
+  "devDependencies": {
+    "@x402/express": "2.31.0",
+    "express": "5.3.0",
+    "three": "0.188.0"
   }
 }

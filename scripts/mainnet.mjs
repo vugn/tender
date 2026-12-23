@@ -2,17 +2,17 @@
 //   npm run mainnet                    the first run makes the wallet and says where to send lumens, the next one buys
 //   npm run mainnet -- --spend EURC    pays in real euros, and offers to buy a few first when the wallet has none
 //   npm run mainnet -- https://...     any other x402 seller on Stellar mainnet (GET)
-import fs from "node:fs";
 import { createInterface } from "node:readline/promises";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { Keypair } from "@stellar/stellar-sdk";
 import { toText, toUnits } from "../engine/amount.mjs";
 import { currenciesFor } from "../engine/currencies.mjs";
 import { createTender } from "../engine/index.mjs";
 import { connect } from "../engine/stellar.mjs";
+import { openWallet } from "../mcp/wallet.mjs";
 
 const MAINNET = { network: "stellar:pubnet", rpcUrl: "https://mainnet.sorobanrpc.com" };
-const KEY_FILE = new URL("../.env.mainnet", import.meta.url);
+const KEY_FILE = fileURLToPath(new URL("../.env.mainnet", import.meta.url));
 const LEDGER = "https://stellar.expert/explorer/public/tx/";
 /** Stellar's own demo shop. It sells one page for $0.01 of real USDC. */
 const SHOP = "https://stellar.org/x402-demo/api/protected/mainnet";
@@ -20,17 +20,6 @@ const SHOP = "https://stellar.org/x402-demo/api/protected/mainnet";
 const LIMITS = { XLM: "0.20", EURC: "0.02" };
 /** Bought at once when the wallet has no euros. Enough for five purchases of a cent. */
 const EUROS = "0.05";
-
-/** The wallet's key, made on the first run and kept in a file that git ignores. */
-export function openWallet(file = KEY_FILE) {
-  if (!fs.existsSync(file)) {
-    const text = `# Real money on Stellar mainnet, written by \`npm run mainnet\`. Do not commit, share or lose this file.\nAGENT_SECRET=${Keypair.random().secret()}\n`;
-    fs.writeFileSync(file, text, { mode: 0o600, flag: "wx" });
-  }
-  const secret = /^AGENT_SECRET=(S[A-Z2-7]{55})$/m.exec(fs.readFileSync(file, "utf8"))?.[1];
-  if (!secret) throw new Error(".env.mainnet is there but holds no key Tender can read.");
-  return secret;
-}
 
 /** One purchase. Nothing is converted or paid before `sure` answers true. */
 export async function buyForReal({ tender, chain, url = SHOP, spend = "XLM", say, sure }) {
@@ -83,7 +72,7 @@ if (import.meta.filename === process.argv[1]) {
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
   try {
     const { values, positionals } = parseArgs({ allowPositionals: true, options: { spend: { type: "string" } } });
-    const chain = connect({ secret: openWallet(), ...MAINNET });
+    const chain = connect({ secret: openWallet(KEY_FILE), ...MAINNET });
     await buyForReal({
       tender: createTender({ ...MAINNET, limits: LIMITS, chain }),
       chain,
