@@ -14,7 +14,7 @@ test("no file holds a secret-shaped value", () => {
   const files = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (["node_modules", ".git", ".env"].includes(entry.name)) continue;
+      if (["node_modules", ".git", ".env", ".env.mainnet"].includes(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (entry.name !== "package-lock.json") files.push(full);

@@ -9,7 +9,7 @@ Pay any price with the money your agent already holds.
 
 ![The demo page: a euro note passes through an engraved ring and comes out as a dollar note](docs/tender.webp)
 
-Shops that sell to agents over [x402](https://www.x402.org) on Stellar name one price in one currency, and that is almost always dollars. An agent that holds euros cannot buy there. Tender reads the price, buys exactly the missing dollars on Stellar's built-in exchange, pays the shop and hands the answer to the agent. The shop changes nothing: it charges dollars and gets dollars.
+Shops that sell to agents over [x402](https://www.x402.org) on Stellar name one price in one currency, and that is almost always dollars. An agent that holds euros cannot buy there. Tender reads the price, buys exactly the missing dollars on Stellar's built-in exchange, pays the shop and hands the answer to the agent. The shop changes nothing: it charges dollars and gets dollars. It has done so [with real euros, at a shop on stellar.org](#with-real-money).
 
 ## Try it
 
@@ -50,6 +50,24 @@ docker run -p 4420:4420 -v tender-data:/data -e PUBLIC_URL=https://tender.exampl
 ```
 
 Leave `PUBLIC_URL` out to open it at http://127.0.0.1:4420.
+
+### With real money
+
+`npm run mainnet` buys one page from [Stellar's own x402 demo shop](https://stellar.org/x402-demo) for $0.01 of real USDC. The first run makes a wallet for this alone and shows its address. Send it 5 XLM and run the command again: it says what the purchase costs and pays only after you type `yes`.
+
+```sh
+npm run mainnet                    # pays in lumens
+npm run mainnet -- --spend EURC    # pays in real euros, and offers to buy 0.05 first when the wallet has none
+```
+
+One purchase may cost at most 0.20 XLM or 0.02 EURC. The key stays in `.env.mainnet` on your computer. Do not delete that file while the wallet still holds money.
+
+On 23 December 2026 it bought that page twice. The wallet held no dollars before either purchase, and Tender's authors do not run the shop.
+
+| Paid with | $0.01 cost | Conversion | Payment |
+| --- | --- | --- | --- |
+| Euros, Circle's EURC | 0.009401 EURC | [2c55bf…](https://stellar.expert/explorer/public/tx/2c55bfc0b3c7b8979d58db5b25b719299ac88784d721640d188598ddf7c309d9) | [cd52a3…](https://stellar.expert/explorer/public/tx/cd52a311230ac16dad6655f49d99835dc3a9ed23145356ed4264deaab7f02447) |
+| Lumens | 0.0885855 XLM | [053de0…](https://stellar.expert/explorer/public/tx/053de04191f6bea859f41d634b4ca9c91730b9da2a33c90664da546f575f0ad6) | [6dc4db…](https://stellar.expert/explorer/public/tx/6dc4dbb0d0783f40898f8afa2b29de2831daa3e3c6abb762003e6083d1a0cef9) |
 
 ## Give it to your AI agent
 
@@ -156,7 +174,7 @@ A signed payment is sent again when the seller is a moment behind, but never sig
 - **Real:** every conversion and payment is a transaction on Stellar testnet that you can look up. Lumens are exchanged in a testnet pool that other people funded. Payments go through the public x402.org facilitator.
 - **Stand-in:** the test euro, `TEUR`. Circle's EURC exists on testnet but has no working market there: when this was built, one pool held 0.0025 EURC against 44,332 USDC and quoted nonsense. So the demo issues its own euro and sells dollars for it at the rate Stellar's mainnet exchange shows, read again every hour.
 - **Stand-in:** on the demo page you play the agent. With the MCP server the buyer is a real language model.
-- **Not done:** Tender has not moved money on mainnet. The code takes `stellar:pubnet` and knows Circle's mainnet tokens, and the demo reads the live mainnet rate, but nobody has tested it with real money.
+- **Real money, two cents so far:** the two purchases [above](#with-real-money) are all Tender has bought on mainnet. Nothing larger has been tried and nobody has audited the code.
 
 Know these limits before you use it: run one process per wallet, because purchases only queue up inside one `createTender`. The wallet needs a few lumens: Stellar asks for a deposit of 0.5 XLM per currency and a small fee per conversion.
 
@@ -194,7 +212,7 @@ In GitHub Actions, the full testnet run needs the repository secret `WASIT_TESTN
 | `mcp/` | The MCP server that gives Tender to an AI agent. |
 | `shop/` | The sample seller that Wasit tests. |
 | `app/` | The demo page and its small server. The picture is three.js with hand-written shaders, in `app/public/scene.js`. |
-| `scripts/` | Testnet setup and the terminal buyer. |
+| `scripts/` | Testnet setup, the terminal buyer, and the one that spends real money. |
 | `test/` | `npm test`. Runs offline in about two seconds. |
 
 The reasons behind the page's look, and what each movement tells, are in [DESIGN.md](DESIGN.md).

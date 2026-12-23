@@ -11,6 +11,7 @@
     "demo": "node app/server.mjs",
     "setup": "node scripts/setup.mjs",
     "buy": "node scripts/buy.mjs",
+    "mainnet": "node scripts/mainnet.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
