@@ -12,7 +12,9 @@ import { createRoutes } from "./routes.mjs";
 
 const NETWORK = "stellar:testnet";
 const PORT = Number(process.env.PORT) || 4420;
-const origin = `http://127.0.0.1:${PORT}`;
+const local = `http://127.0.0.1:${PORT}`;
+// On a server, PUBLIC_URL is the address visitors open. Without it nothing outside this computer can reach the page.
+const origin = new URL(process.env.PUBLIC_URL || local).origin;
 const PRICE = toUnits("0.01");
 
 function stop(error) {
@@ -28,6 +30,8 @@ const accounts = await setup().catch((error) => {
   return known;
 });
 await openShop().catch(stop);
+// A page that stays open for days needs that again: test money runs low, the rate moves, and testnet is wiped now and then.
+setInterval(() => setup(() => {}).catch((error) => console.warn(`demo: ${error.message}`)), 60 * 60_000);
 
 const tender = createTender({
   secret: accounts.agent.secret(),
@@ -67,6 +71,6 @@ const fakeDollar = {
 
 const app = express();
 app.disable("x-powered-by");
-app.use(createRoutes({ tender, origin, shopUrl: SHOP, limits: LIMITS, fakeDollar, readShop, readMainnet, openShop }));
-app.listen(PORT, "127.0.0.1", (error) => (error ? stop(error) : console.log(`Tender is ready: ${origin}`)));
+app.use(createRoutes({ tender, origin, local, shopUrl: SHOP, limits: LIMITS, fakeDollar, readShop, readMainnet, openShop }));
+app.listen(PORT, process.env.PUBLIC_URL ? "0.0.0.0" : "127.0.0.1", (error) => (error ? stop(error) : console.log(`Tender is ready: ${origin}`)));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(0));

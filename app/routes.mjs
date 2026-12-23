@@ -13,20 +13,22 @@ const POLICY = "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-
 
 /**
  * @param {object} options
- * @param {string} options.origin       where this page is served, for example http://127.0.0.1:4420
+ * @param {string} options.origin       where visitors open this page, for example http://127.0.0.1:4420
+ * @param {string} [options.local]      where this server reaches itself, when visitors use another address
  * @param {string} options.shopUrl      the sample shop
  * @param {object} options.fakeDollar   an x402 price in a token that calls itself USDC and is not
  * @param {() => Promise<void>} [options.openShop]   makes sure the sample shop is open, before every visit
  */
-export function createRoutes({ tender, origin, shopUrl, limits, fakeDollar, readShop, readMainnet, openShop = async () => {} }) {
+export function createRoutes({ tender, origin, local = origin, shopUrl, limits, fakeDollar, readShop, readMainnet, openShop = async () => {} }) {
   const router = express.Router();
-  const shops = { check: `${shopUrl}/check`, "fake-dollar": `${origin}/fake-dollar-shop` };
+  const shops = { check: `${shopUrl}/check`, "fake-dollar": `${local}/fake-dollar-shop` };
+  const hosts = [origin, local].map((url) => new URL(url).host);
   const request = (iban) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ iban }) });
 
   router.use((req, res, next) => {
     res.set({ "Content-Security-Policy": POLICY, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" });
     // Another site can point its own name at this address. It cannot fake the Host header its visitors send.
-    if (req.headers.host !== new URL(origin).host) return res.status(421).json({ message: `Open the demo at ${origin}.` });
+    if (!hosts.includes(req.headers.host)) return res.status(421).json({ message: `Open the demo at ${origin}.` });
     next();
   });
 

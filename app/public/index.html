@@ -198,7 +198,9 @@
               A Stellar wallet that only the agent uses, with only the money it may spend. For testing, this makes one and fills
               it with test money:
             </p>
-            <pre tabindex="0"><code>npm install
+            <pre tabindex="0"><code>git clone https://github.com/vugn/tender
+cd tender
+npm install
 npm run setup</code></pre>
           </li>
           <li>
@@ -213,7 +215,7 @@ npm run setup</code></pre>
           <li>
             <h3>Connect it and ask</h3>
             <p>
-              Start Claude Code in this folder and allow Tender. Then say what you need in your own words. Any other app that
+              Start Claude Code in that folder and allow Tender. Then say what you need in your own words. Any other app that
               speaks MCP can use the same server.
             </p>
             <pre tabindex="0"><code>claude</code></pre>
@@ -269,7 +271,7 @@ npm run setup</code></pre>
               Use <code>tender.fetch</code> where you would use <code>fetch</code>. A free answer costs nothing. A price is paid
               from the first currency in <code>limits</code> that covers it, and a currency without a limit is never converted.
             </p>
-            <p>It is not on npm yet, so import it from this repository.</p>
+            <p>It is not on npm yet, so import it from <a href="https://github.com/vugn/tender" target="_blank" rel="noreferrer">its repository</a>.</p>
           </div>
           <figure>
             <pre tabindex="0"><code id="snippet">import { createTender } from "./engine/index.mjs";
@@ -411,10 +413,11 @@ console.log(await response.json(), receipt.payment.tx);</code></pre>
     <footer>
       <p>
         Everything on this page is bought on Stellar testnet, where money has no value. The euro is a stand-in issued by this
-        demo and priced at the real euro rate each time it starts, because Circle's test euro has no working market there.
+        demo and priced at the real euro rate, read again every hour, because Circle's test euro has no working market there.
       </p>
       <p>The check tells you whether an account number was typed correctly. It cannot tell you whether the account is open.</p>
       <p id="accounts"></p>
+      <p><a href="https://github.com/vugn/tender" target="_blank" rel="noreferrer">Read the code on GitHub</a>. It is free to use under the MIT licence.</p>
     </footer>
 
     <svg class="hidden" aria-hidden="true">

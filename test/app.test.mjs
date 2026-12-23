@@ -10,7 +10,7 @@ import { Declined } from "../engine/index.mjs";
 
 const wallet = { address: "GAGENT", balances: { TEUR: "25", XLM: "20", USDC: "0" } };
 
-async function openPage(t, tender) {
+async function openPage(t, tender, publicUrl) {
   const app = express();
   const server = http.createServer(app).listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
@@ -19,7 +19,8 @@ async function openPage(t, tender) {
   app.use(
     createRoutes({
       tender: { address: wallet.address, balances: async () => wallet.balances, ...tender },
-      origin,
+      origin: publicUrl ?? origin,
+      local: origin,
       shopUrl: "http://shop.test",
       limits: { TEUR: "0.05", XLM: "0.05" },
       fakeDollar: { scheme: "exact", network: "stellar:testnet", asset: "CFAKE", amount: "100000", payTo: "GSHOP", maxTimeoutSeconds: 60, extra: {} },
@@ -33,6 +34,8 @@ async function openPage(t, tender) {
 const order = { shop: "check", iban: "DE89370400440532013000", spend: "TEUR", limit: "0.05" };
 const buy = (origin, body = order, headers = { "content-type": "application/json" }) =>
   fetch(`${origin}/api/buy`, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
+const askAs = (origin, host) =>
+  new Promise((resolve) => http.get(`${origin}/api/wallet`, { headers: { host } }, (response) => resolve(response.resume().statusCode)));
 const lines = async (response) => (await response.text()).trim().split("\n").map((line) => JSON.parse(line));
 
 test("a purchase is told step by step, and ends with the answer and the new balances", async (t) => {
@@ -78,14 +81,20 @@ test("other sites cannot spend the wallet, and the page cannot send it anywhere 
   // What a form on another site can send without the browser asking first.
   assert.equal((await buy(origin, JSON.stringify(order), { "content-type": "text/plain" })).status, 400);
   // Another name pointed at this machine.
-  const status = await new Promise((resolve) => {
-    http.get(`${origin}/api/wallet`, { headers: { host: "evil.example" } }, (response) => resolve(response.resume().statusCode));
-  });
-  assert.equal(status, 421);
+  assert.equal(await askAs(origin, "evil.example"), 421);
   for (const change of [{ shop: "http://evil.example" }, { shop: "constructor" }, { spend: "USDC" }, { limit: "-1" }, { limit: "0" }, { limit: 5e20 }, { iban: 5 }, { iban: "D".repeat(65) }]) {
     assert.equal((await buy(origin, { ...order, ...change })).status, 400, JSON.stringify(change));
   }
   assert.equal((await buy(origin, "{not json")).status, 400);
+});
+
+test("on a server the page answers to its public name, and still visits its own shop from inside", async (t) => {
+  let visited;
+  const origin = await openPage(t, { fetch: async (url) => ((visited = url), { response: Response.json({}), receipt: null }) }, "https://tender.example");
+  assert.equal(await askAs(origin, "tender.example"), 200);
+  assert.equal(await askAs(origin, "evil.example"), 421);
+  await lines(await buy(origin, { ...order, shop: "fake-dollar" }));
+  assert.equal(visited, `${origin}/fake-dollar-shop`);
 });
 
 test("when Stellar does not answer, the page gets a message it can show and no details", async (t) => {

@@ -3,7 +3,8 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Asset, Keypair } from "@stellar/stellar-sdk";
 
-const ENV_FILE = fileURLToPath(new URL("../.env", import.meta.url));
+// In a container, KEYS_FILE points at a folder that outlives it.
+const ENV_FILE = process.env.KEYS_FILE || fileURLToPath(new URL("../.env", import.meta.url));
 
 /** The demo's own euro on testnet. Circle's EURC has no working market there (see README), so the demo issues a stand-in. */
 export const TEST_EURO = "TEUR";

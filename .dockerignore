@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+.env*
+*.key
+*.pem
+.DS_Store
+.tokenade
+.mcp.json.tokenade-original

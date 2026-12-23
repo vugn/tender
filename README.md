@@ -13,7 +13,9 @@ Shops that sell to agents over [x402](https://www.x402.org) on Stellar name one 
 
 ## Try it
 
-You need Node 22 or newer. You do not need an account, a key or money: everything runs on Stellar testnet.
+Open **https://tender.randa.my.id** and buy something. You do not need an account, a key or money: everything runs on Stellar testnet.
+
+To run it yourself you need Node 22 or newer.
 
 ```sh
 npm ci
@@ -37,6 +39,17 @@ npm run buy -- https://shop.example/paid   # any x402 seller on Stellar testnet
  10.4s  pay done      {"tx":"6150ad47...","ledger":6397252}
 answer {"iban":"DE89 3704 0044 0532 0130 00","valid":true,"country":"Germany", ...}
 ```
+
+### On a server
+
+The `Dockerfile` holds the page and its sample shop. `PUBLIC_URL` is the address visitors open, and `/data` keeps the test wallets from one release to the next.
+
+```sh
+docker build -t tender .
+docker run -p 4420:4420 -v tender-data:/data -e PUBLIC_URL=https://tender.example tender
+```
+
+Leave `PUBLIC_URL` out to open it at http://127.0.0.1:4420.
 
 ## Give it to your AI agent
 
@@ -141,7 +154,7 @@ A signed payment is sent again when the seller is a moment behind, but never sig
 ## What is real here and what is a stand-in
 
 - **Real:** every conversion and payment is a transaction on Stellar testnet that you can look up. Lumens are exchanged in a testnet pool that other people funded. Payments go through the public x402.org facilitator.
-- **Stand-in:** the test euro, `TEUR`. Circle's EURC exists on testnet but has no working market there: when this was built, one pool held 0.0025 EURC against 44,332 USDC and quoted nonsense. So the demo issues its own euro and sells dollars for it at the rate Stellar's mainnet exchange shows when the demo starts.
+- **Stand-in:** the test euro, `TEUR`. Circle's EURC exists on testnet but has no working market there: when this was built, one pool held 0.0025 EURC against 44,332 USDC and quoted nonsense. So the demo issues its own euro and sells dollars for it at the rate Stellar's mainnet exchange shows, read again every hour.
 - **Stand-in:** on the demo page you play the agent. With the MCP server the buyer is a real language model.
 - **Not done:** Tender has not moved money on mainnet. The code takes `stellar:pubnet` and knows Circle's mainnet tokens, and the demo reads the live mainnet rate, but nobody has tested it with real money.
 

@@ -101,7 +101,7 @@ function outside(text, path) {
 
 async function read(path) {
   const response = await fetch(path, { signal: AbortSignal.timeout(30_000) }).catch(() => {
-    throw new Error("The demo server does not answer. Start it again with npm run demo.");
+    throw new Error("The demo server does not answer. Try again in a moment. If you run it yourself, start it with npm run demo.");
   });
   const body = await response.json();
   if (!response.ok) throw new Error(body.message);
