@@ -1,6 +1,6 @@
 {
   "name": "@tenderlabs/tender",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pay any x402 price on Stellar with the money your agent already holds.",
   "keywords": [
     "x402",

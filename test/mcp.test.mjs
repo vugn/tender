@@ -42,7 +42,9 @@ test("the agent finds three tools, and only the one that spends money says so", 
   assert.deepEqual(tools.map(({ name, annotations }) => [name, annotations.readOnlyHint]), [["get_wallet", true], ["get_price", true], ["buy", false]]);
   const buy = tools.at(-1);
   assert.match(buy.description, /Try the shop\.$/);
-  assert.deepEqual(buy.inputSchema.properties.pay_with.enum, ["TEUR", "XLM"]);
+  const { enum: codes, description } = buy.inputSchema.properties.pay_with;
+  assert.deepEqual(codes, ["TEUR", "XLM"]);
+  assert.match(description, /\. TEUR is a test euro, XLM is lumens\.$/); // only the currencies the owner allows
   assert.deepEqual(buy.inputSchema.required, ["url"]);
 });
 

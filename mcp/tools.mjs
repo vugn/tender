@@ -5,6 +5,7 @@ import * as z from "zod";
 import pkg from "../package.json" with { type: "json" };
 import { Declined } from "../engine/index.mjs";
 
+const NAMES = { XLM: "lumens", USDC: "Circle's dollar", EURC: "Circle's euro", TEUR: "a test euro" };
 const LONGEST_ANSWER = 20_000; // characters. More than this would crowd out the rest of the agent's conversation.
 
 /**
@@ -21,7 +22,7 @@ export function createServer({ tender, limits, example = "", ready = () => {} })
   const order = {
     url: z.url({ protocol: /^https?$/ }).describe("The web address that asks for a payment"),
     body: z.record(z.string(), z.unknown()).optional().describe("JSON to send. With it the request is a POST, without it a GET."),
-    pay_with: z.enum(codes).default(codes[0]).describe("The currency to spend from the wallet. XLM is lumens, EURC is Circle's euro, TEUR is a test euro."),
+    pay_with: z.enum(codes).default(codes[0]).describe(`The currency to spend from the wallet. ${codes.map((code) => `${code} is ${NAMES[code]}`).join(", ")}.`),
   };
   const request = (body) =>
     body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
