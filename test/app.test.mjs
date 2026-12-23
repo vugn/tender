@@ -120,6 +120,8 @@ test("the page is served with everything it needs, and loads nothing from elsewh
   const response = await fetch(origin);
   const page = await response.text();
   assert.match(response.headers.get("content-security-policy"), /default-src 'self'/);
+  assert.equal(response.headers.get("cache-control"), "no-cache, no-transform");
+  assert.equal((await fetch(`${origin}/app.js`)).headers.get("cache-control"), "no-cache");
   const files = [...page.matchAll(/(?:src|href)="([^"#:]+)"/g)].map(([, file]) => file);
   assert.ok(files.includes("app.js") && files.includes("styles.css"));
   const later = ["engrave.js", "story.js", "scene.js", "three/three.module.js", "three/three.core.js", "fonts/martian-mono.woff2"];

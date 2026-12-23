@@ -7,9 +7,12 @@ import { toUnits } from "../engine/amount.mjs";
 import { Declined } from "../engine/index.mjs";
 
 const PUBLIC = fileURLToPath(new URL("./public", import.meta.url));
-// shortcut: three.js as it is published, 2 MB of readable code. Compress it before this page is served from another machine.
+// shortcut: three.js as it is published, 2 MB of readable code. Cloudflare sends it as 0.4 MB. Without a proxy, compress it here.
 const THREE = fileURLToPath(new URL(".", import.meta.resolve("three")));
 const POLICY = "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+// Browsers check each file again before they reuse it, so a new release never meets an old script. With "no-transform" a proxy
+// in front of this server cannot add a script of its own to the page.
+const setHeaders = (res, file) => res.set("Cache-Control", file.endsWith(".html") ? "no-cache, no-transform" : "no-cache");
 
 /**
  * @param {object} options
@@ -90,8 +93,8 @@ export function createRoutes({ tender, origin, local = origin, shopUrl, limits, 
     res.status(402).set("PAYMENT-REQUIRED", encodePaymentRequiredHeader(required)).json({});
   });
 
-  router.use("/three", express.static(THREE));
-  router.use(express.static(PUBLIC));
+  router.use("/three", express.static(THREE, { setHeaders }));
+  router.use(express.static(PUBLIC, { setHeaders }));
   router.use((_req, res) => res.status(404).json({ message: "Nothing here." }));
   router.use((error, _req, res, _next) => {
     res.status(error.status === 413 ? 413 : 400).json({ code: "bad_request", message: "The page sent something this demo does not understand." });
