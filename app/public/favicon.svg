@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Tender">
+  <title>Tender</title>
+  <rect width="16" height="16" rx="2" fill="#07171c"/>
+  <path fill="#8ab4ff" d="M1 3 L8.94 3 L5 14.83 L5 7 L1 7 Z"/>
+  <path fill="#7be3a8" d="M11.67 1 L15 1 L15 5 L11 5 L11 15 L7 15 Z"/>
+</svg>

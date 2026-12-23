@@ -78,7 +78,6 @@ fieldset {
 
 h1,
 h2,
-.wordmark,
 .statement,
 .found {
   font-stretch: 125%;
@@ -169,8 +168,16 @@ fieldset:disabled :is(button, label, input) {
   display: grid;
   align-items: center;
   min-height: 44px;
-  font-size: 1.35rem;
-  text-decoration: none;
+}
+.wordmark svg {
+  fill: currentColor;
+  overflow: visible;
+}
+.wordmark .held {
+  fill: var(--euro);
+}
+.wordmark .asked {
+  fill: var(--dollar);
 }
 .top nav {
   display: flex;
@@ -1196,6 +1203,17 @@ footer p {
     h1 span:nth-child(5) {
       animation-delay: 0.6s;
     }
+    /* The euro half of the logo slides along the cut once with "Tender pays.", and app.js plays it again when a payment has settled. */
+    .wordmark .held {
+      animation: trade 1.2s 0.6s ease-in-out both;
+      transition: transform 0.25s;
+    }
+    /* Under the pointer the halves line up: they are the same size. */
+    @media (hover: hover) {
+      .wordmark:hover .held {
+        transform: translate(12px, -36px);
+      }
+    }
     .wheel::before {
       transition: transform 0.8s var(--glide);
     }
@@ -1279,6 +1297,11 @@ footer p {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+@keyframes trade {
+  40% {
+    transform: translate(24px, -72px);
   }
 }
 @keyframes unfold {
@@ -1553,6 +1576,13 @@ footer p {
   }
 }
 @media (max-width: 30rem) {
+  .top {
+    column-gap: 0.75rem;
+  }
+  .wordmark svg {
+    width: 5.9rem;
+    height: auto;
+  }
   .top nav {
     gap: 0.5rem;
     font-size: 0.95rem;

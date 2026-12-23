@@ -275,6 +275,7 @@ function follow() {
       if (event.type === "done") {
         setStep("answer", "done", answerInWords(event.answer));
         story?.deliver(event.answer.valid ? "Valid" : "Not valid");
+        for (const half of document.querySelector(".wordmark").getAnimations({ subtree: true })) half.play();
       } else {
         if (current) setStep(current, "stopped", "Stopped here.");
         story?.refuse(converted);

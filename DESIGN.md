@@ -23,10 +23,11 @@ Two rules decide everything else:
 | Receipts on pale paper | A finished payment is the only thing on the page that is printed. Its rosette is drawn from the transaction hash. |
 | Mona Sans, wide cut for figures and headings | It has the stance of the numerals on a banknote. One family for everything that is read. |
 | Martian Mono | Only for addresses, hashes, account numbers and code, where every character counts. |
-| Paper-coloured button | The one accent. It is the only filled shape on the dark ground, so the next action is never in doubt. |
+| Paper-coloured button | The one accent. Next to the logo it is the only filled shape on the dark ground, so the next action is never in doubt. |
 | Corners: 10 px frames, 6 px controls, 3 px receipts | Paper is cut almost square. Things you press are softer. |
 | Three drawings, not three cards | Each refusal protects the money in its own way, so each drawing shows its own way. |
-| Name set in type | There is no logo yet. |
+| The logo is a T cut once, like the slash in EUR/USD | Both halves have exactly the same area: different money, same worth. One is in euro ink, the other in dollar ink. On white the inks are `#1F5FD6` and `#0B7548`, as dark as each other. |
+| A wider cut in the browser tab | At 16 px the normal cut would close. |
 
 ## What moves, and what it tells
 
@@ -34,6 +35,7 @@ Two rules decide everything else:
 | --- | --- |
 | Notes run through the ring and change | What Tender does, before a word is read. A note is euro up to the ring and dollar behind it, at every instant. |
 | The headline unfolds in three parts | The order of the trade: the agent, the shop, Tender. |
+| The euro half of the logo slides along the cut | A payment has settled. It also happens once with "Tender pays." Under the pointer the halves line up, because they are the same size. |
 | The ring undraws and draws itself | Without Tender and with it. It is the only thing that differs between the two parts. |
 | Scrolling carries the note to the shop | The reader sets the pace and can go back. |
 | The shop turns red and the note crumples | A refusal, in the only colour that is not money. |

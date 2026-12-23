@@ -6,8 +6,7 @@
     <title>Tender: your agent has euros, the shop wants dollars</title>
     <meta name="description" content="Tender lets an AI agent that holds euros buy from a shop that charges dollars. Watch it convert and pay on Stellar testnet, then connect it to your own agent." />
     <meta name="theme-color" content="#07171c" />
-    <!-- Placeholder: the name's first letter, until there is a logo. -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e9f2f0'/%3E%3Cpath d='M7 8h18v5h-6.300v12h-5.400V13H7z' fill='%2307171c'/%3E%3C/svg%3E" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="app.js"></script>
@@ -16,7 +15,13 @@
     <a class="skip" href="#order">Skip to the purchase</a>
 
     <header class="top">
-      <a class="wordmark" href="#top">Tender</a>
+      <a class="wordmark" href="#top" aria-label="Tender">
+        <svg viewBox="14 20 1165 219" width="117" height="22" aria-hidden="true">
+          <path class="held" d="M14 56H146L86 236V122H14Z" />
+          <path class="asked" d="M181 20H242V86H170V236H109Z" />
+          <path d="M325 239Q294 239 272 229Q251 218 239 200Q227 181 227 157Q227 130 240 111Q252 93 274 83Q296 73 326 73Q360 73 383 85Q405 97 415 119Q426 141 422 170H291Q292 179 296 185Q301 191 309 194Q318 197 329 197Q340 197 349 193Q358 189 361 183H421Q418 201 405 214Q392 226 371 232Q351 239 325 239ZM290 141 288 138H364L361 141Q361 132 357 125Q353 119 345 116Q338 113 326 113Q315 113 307 116Q299 119 295 126Q290 132 290 141ZM438 236V76H497L499 100H502Q509 87 525 80Q541 73 557 73Q573 73 586 76Q598 80 608 89Q617 98 622 112Q627 127 627 148V236H566V159Q566 146 563 137Q561 128 554 123Q548 118 536 118Q524 118 516 123Q508 128 504 137Q499 145 499 156V236ZM720 239Q703 239 688 233Q674 227 664 216Q653 205 648 190Q642 174 642 156Q642 130 652 112Q662 93 679 83Q697 73 721 73Q733 73 743 75Q754 78 762 84Q770 89 775 97H778V20H839V236H781L779 214H777Q770 225 756 232Q742 239 720 239ZM740 193Q751 193 760 189Q768 184 773 176Q777 168 777 158V153Q777 143 773 135Q768 127 760 123Q752 118 740 118Q729 118 720 123Q712 127 708 135Q703 143 703 156Q703 167 708 176Q712 184 720 189Q729 193 740 193ZM951 239Q921 239 899 229Q877 218 865 200Q854 181 854 157Q854 130 866 111Q878 93 900 83Q923 73 952 73Q987 73 1009 85Q1032 97 1042 119Q1052 141 1049 170H918Q918 179 923 185Q928 191 936 194Q944 197 955 197Q967 197 976 193Q985 189 987 183H1047Q1044 201 1031 214Q1018 226 998 232Q977 239 951 239ZM916 141 914 138H990L988 141Q988 132 984 125Q980 119 972 116Q964 113 952 113Q941 113 933 116Q925 119 921 126Q917 132 916 141ZM1065 236V76H1120L1122 99H1124Q1129 87 1140 80Q1151 73 1166 73Q1170 73 1173 73Q1176 73 1179 74V128Q1175 128 1172 127Q1168 127 1164 127Q1152 127 1143 131Q1135 135 1130 144Q1126 153 1126 167V236Z" />
+        </svg>
+      </a>
       <nav aria-label="On this page">
         <a href="#without">How it works</a>
         <a href="#try">Try it</a>
