@@ -74,7 +74,7 @@ On 23 December 2026 it bought that page twice. The wallet held no dollars before
 Tender is also an [MCP](https://modelcontextprotocol.io) server, so Claude and other apps can buy with it from a normal sentence. There is no account, email or password: the agent's wallet is the account.
 
 ```sh
-claude mcp add tender -- npx -y @tenderlabs/tender
+claude mcp add tender -- npx -y @tenderlabs/tender@latest
 ```
 The first use makes a test wallet for the agent and fills it with free test lumens. Then ask, for example: "What does https://stellar.org/x402-demo/api/protected/testnet cost? Buy it if it is under 2 cents."
 
@@ -83,16 +83,16 @@ Other apps that speak MCP take the same thing as JSON:
 ```json
 {
   "mcpServers": {
-    "tender": { "command": "npx", "args": ["-y", "@tenderlabs/tender"] }
+    "tender": { "command": "npx", "args": ["-y", "@tenderlabs/tender@latest"] }
   }
 }
 ```
 For real money you choose the network and the limits yourself:
 
 ```sh
-npx -y @tenderlabs/tender --network mainnet --limit EURC=0.05 --budget EURC=0.50
+npx -y @tenderlabs/tender@latest --network mainnet --limit EURC=0.05 --budget EURC=0.50
 ```
-Run in a terminal, this shows the wallet's address, so you can send it money, and the command that connects your agent. The key is made on your computer and stays in `~/.tender`. Nobody has audited this code, so keep only what you can afford to lose in that wallet. To use a wallet you already have, set `AGENT_SECRET`.
+Run in a terminal, this shows the wallet's address, so you can send it money, and the command that connects your agent. The key is made on your computer and stays in `~/.tender`. Nobody has audited this code, so keep only what you can afford to lose in that wallet. To use a wallet you already have, set `AGENT_SECRET`. With real money, name a version instead of `latest`, so the code only changes when you decide.
 
 | Tool | What it does |
 | --- | --- |

@@ -101,7 +101,7 @@ test("the page and the README tell people to install the package that exists", (
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
   const { name } = JSON.parse(read("package.json"));
   for (const file of ["app/public/index.html", "README.md"]) {
-    for (const command of ["npx -y", "npm install"]) assert.ok(read(file).includes(`${command} ${name}`), `${file}: ${command}`);
+    for (const command of [`npx -y ${name}@latest`, `npm install ${name}`]) assert.ok(read(file).includes(command), `${file}: ${command}`);
   }
 });
 

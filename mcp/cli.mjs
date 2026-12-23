@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Gives an AI agent a wallet of its own over MCP, inside limits that only its owner can set, here on the command line.
-//   npx -y @tenderlabs/tender                                      test money on Stellar testnet
-//   npx -y @tenderlabs/tender --network mainnet --limit EURC=0.05  real money, and only euros
+//   npx -y @tenderlabs/tender@latest                                      test money on Stellar testnet
+//   npx -y @tenderlabs/tender@latest --network mainnet --limit EURC=0.05  real money, and only euros
 // In a terminal it shows the wallet and how to connect an agent. Started by an agent's app it speaks MCP.
 import os from "node:os";
 import path from "node:path";
@@ -64,7 +64,8 @@ if (process.stdin.isTTY) {
   await ready().catch((error) => stop(error.message));
   const holds = await tender.balances().catch((error) => stop(error.message));
   const list = (money) => Object.entries(money).map(([code, amount]) => `${amount} ${code}`).join(", ");
-  const args = ["-y", "@tenderlabs/tender", ...process.argv.slice(2)];
+  // Without "@latest", npx looks no further than this folder when it is run in a copy of the repository.
+  const args = ["-y", "@tenderlabs/tender@latest", ...process.argv.slice(2)];
   console.log(`Tender on Stellar ${name}, ${name === "mainnet" ? "with real money" : "with test money"}
 
 Wallet  ${tender.address}
