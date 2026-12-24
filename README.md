@@ -13,11 +13,17 @@ Pay any price with the money your agent already holds.
 
 Shops that sell to agents over [x402](https://www.x402.org) on Stellar name one price in one currency, and that is almost always dollars. An agent that holds euros cannot buy there. Tender reads the price, buys exactly the missing dollars on Stellar's built-in exchange, pays the shop and hands the answer to the agent. The shop changes nothing: it charges dollars and gets dollars. It has done so [with real euros, at a shop on stellar.org](#with-real-money).
 
+Tender is for people who build or run agents that hold euros or lumens and want to buy from sellers that charge dollars.
+
+[Watch the demo](https://youtu.be/DCBL9deSk78) (3 minutes). Every purchase in it happened on Stellar. The runs are replayed with the waiting cut, and the voice is an AI clone of the author's own.
+
 ## Try it
 
 Open **https://tender.randa.my.id** and buy something. You do not need an account, a key or money: everything runs on Stellar testnet.
 
-To run it yourself you need Node 22 or newer.
+## How to run
+
+You need Node 22 or newer and an internet connection. There are no environment variables to set and no keys to fetch.
 
 ```sh
 npm ci
@@ -174,6 +180,7 @@ A signed payment is sent again when the seller is a moment behind, but never sig
 ## What is real here and what is a stand-in
 
 - **Real:** every conversion and payment is a transaction on Stellar testnet that you can look up. Lumens are exchanged in a testnet pool that other people funded. Payments go through the public x402.org facilitator.
+- **No contract of its own:** Tender deploys nothing. It uses Stellar's built-in exchange (a strict-receive path payment) and Circle's USDC contract, [`CCW67T…`](https://stellar.expert/explorer/public/contract/CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75) on mainnet and [`CBIELT…`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) on testnet.
 - **Stand-in:** the test euro, `TEUR`. Circle's EURC exists on testnet but has no working market there: when this was built, one pool held 0.0025 EURC against 44,332 USDC and quoted nonsense. So the demo issues its own euro and sells dollars for it at the rate Stellar's mainnet exchange shows, read again every hour.
 - **Stand-in:** on the demo page you play the agent. With the MCP server the buyer is a real language model.
 - **Real money, two cents so far:** the two purchases [above](#with-real-money) are all Tender has bought on mainnet. Nothing larger has been tried and nobody has audited the code.
