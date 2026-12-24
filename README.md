@@ -5,6 +5,8 @@
   </picture>
 </h1>
 
+[![Wasit](https://github.com/vugn/tender/actions/workflows/wasit.yml/badge.svg?branch=main)](https://github.com/vugn/tender/actions/workflows/wasit.yml)
+
 Pay any price with the money your agent already holds.
 
 ![The demo page: a euro note passes through an engraved ring and comes out as a dollar note](docs/tender.webp)
