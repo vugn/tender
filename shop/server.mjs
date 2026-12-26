@@ -63,6 +63,9 @@ console.log(
 
 const app = express();
 app.disable("x-powered-by");
+// Behind a host's proxy, the address in the payment offer must say https, as the buyer typed it.
+app.set("trust proxy", "loopback, uniquelocal");
+app.get("/", (_req, res) => res.json({ service: "Tender sample shop", pay: `POST ${ROUTE}`, price: PRICE, network, payTo, body: { iban: "DE89 3704 0044 0532 0130 00" } }));
 app.use(createRoutes({ facilitatorClient, network, payTo }));
 app.listen(listen.port, listen.host, () => {
   console.log(

@@ -25,7 +25,18 @@
       "rpcUrl": "https://mainnet.sorobanrpc.com",
       "maxRunUsd": 1,
       "pinned": {
-        "payTo": "GDAQ5TDRWB2GJ5OKN4QZKGJDUKZ5MTUTQNO2H6SD3RIMMZXIGQI2RBCA",
+        "payTo": "GDFZUGXO3C3YRKODTYQBCUINDZ7XVEZEVN3DQOL5E6IPOCVKEP2NA6EY",
+        "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      }
+    },
+    "mainnet-deployed": {
+      "baseUrl": "https://tender-shop.randa.my.id",
+      "network": "stellar:pubnet",
+      "operatedByMe": true,
+      "rpcUrl": "https://mainnet.sorobanrpc.com",
+      "maxRunUsd": 1,
+      "pinned": {
+        "payTo": "GDFZUGXO3C3YRKODTYQBCUINDZ7XVEZEVN3DQOL5E6IPOCVKEP2NA6EY",
         "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
       }
     }
